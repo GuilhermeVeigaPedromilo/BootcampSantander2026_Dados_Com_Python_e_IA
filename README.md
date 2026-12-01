@@ -106,6 +106,22 @@ This content has used libs as:
 
     Execute the program with `python .\src\examples\models_in_data_science\classification_example.py` or execute `python main.py` and then access `Access examples` > `11- Models in Data Science` > `2- Classification`. Access the source code of those program [here!](./src/examples/models_in_data_science/classification_example.py)
 
+## Projects
+
+### Anomalies in bank transactions
+
+<img src="./src/projects/anomalies_bank_transaction/Roc and Precision-Recall Curve.png" alt="Roc and Precision-Recall Curve chart of model created">
+
+- #### Description:
+    In this project, we've worked on anomalies and errors verification in bank transactions. For this, we're using a dataset focused on parameters and values of transactions with credit card.
+
+- #### Source code:
+    Open the source code of this project [here!](./src/projects/anomalies_bank_transaction/app.py) Or if you rather access manually, it's at the follow directory: `./src/projects/anomalies_bank_transaction/app.py`.
+
+- #### Running this application:
+    You may run this application of different ways:
+    1. Execute the command `python main.py` and then access `Projects` > `Anomalies in Bank Transaction`.
+    2. Execute the command `python ./src/projects/anomalies_bank_transaction/app.py` to run directly.
 
 ## References
 
