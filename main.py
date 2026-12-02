@@ -2,6 +2,7 @@
 from src.examples.files.textFile import WorkingWithTextFile
 from src.examples.files.csvFile import WorkingWithCsvFile
 from src.examples.files.jsonFile import WorkingWithJsonFile
+from src.projects.datapilot_sales_dashboard.app import app_datapilot
 
 print("Hello World! This isn't my first program in Python\n")
 
@@ -74,7 +75,8 @@ while (True):
             while (True):
                 print("\nChoose a project to run:")
                 print("1- Anomalies in Bank Transaction")
-                print("2- Exit")
+                print("2- Data Pilot: sales dahsboard with LLM embbeded")
+                print("3- Exit")
                 program_example = 0
 
                 try:
@@ -86,6 +88,8 @@ while (True):
                     case 1:
                         import src.projects.anomalies_bank_transaction.app
                     case 2:
+                        app_datapilot()
+                    case 3:
                         print("\nFinishing this operation...\n")
                         break
                     case _:

@@ -123,6 +123,18 @@ This content has used libs as:
     1. Execute the command `python main.py` and then access `Projects` > `Anomalies in Bank Transaction`.
     2. Execute the command `python ./src/projects/anomalies_bank_transaction/app.py` to run directly.
 
+### Data Pilot: sales dashboard with LLM embbeded
+
+- #### Description:
+    In this project, we've worked on dashboard with Streamlit and LLM embbeded based on source data of the sales CSV file. For this, it was necessary build a pipeline to extract, transform and loading (ETL) data.
+
+- #### Source code:
+    Open the source code of this project [here!](./src/projects/datapilot_sales_dashboard/) Or if you rather access manually, it's at the follow directory: `./src/projects/datapilot_sales_dashbpard/`.
+
+- #### Running this application:
+    You may run this application:
+    1. Executing the command `python main.py` and then access `Projects` > `2- Data Pilot: sales dahsboard with LLM embbeded`.
+
 ## References
 
 Brasil API. **Brasil API**. Available at: https://brasilapi.com.br/. Accessed on: 16 Nov. 2026.
