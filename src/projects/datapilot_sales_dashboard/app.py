@@ -2,13 +2,16 @@
 from src.projects.datapilot_sales_dashboard.src.utils.read_file import read_csv_file
 from src.projects.datapilot_sales_dashboard.src.utils.etl import etl
 from src.projects.datapilot_sales_dashboard.src.utils.metrics import *
-from src.projects.datapilot_sales_dashboard.src.utils.print_report import print_report
+from projects.datapilot_sales_dashboard.src.print_report import print_report
 
+# Libs
 import pandas as pd
+import streamlit as st
+import os
 
 def app_datapilot():
     print("\nThe programa has been initialized.")
-    print("datapilot: sales dashboard with LLM embbeded.")
+    print("Data Pilot: sales dashboard with LLM embbeded.")
 
     # ( Extract | Transform | Load )
     if (etl() is False):
@@ -26,5 +29,10 @@ def app_datapilot():
         return
 
     print_report(df)
+
+    os.system(
+        "python -m streamlit run "
+        "src/projects/datapilot_sales_dashboard/src/generate_dashboard.py"
+    )
 
     print("The program has been finished...")

@@ -39,7 +39,7 @@ def amounts_products_sold(df):
 
 def unique_clients(df):
 
-    return orders_concluded(df)["orders"]["client_id"].nunique()
+    return df["client_id"].nunique()
 
 
 def average_ticket(df):
