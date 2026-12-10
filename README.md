@@ -1,6 +1,6 @@
 # Bootcamp Santander 2026 Data With Python and AI
 
-<img src="./public/banner.png">
+<img src="./public/images/banner.png">
 
 ---
 
@@ -172,6 +172,12 @@ This content has used libs as:
         - Executing the command `python main.py` and then access `Projects` > `2- Data Pilot: sales dahsboard with LLM embbeded`.
 
     5. If you need more data about this LLM, access this text file to know about: [LLMs.txt](./src/projects/datapilot_sales_dashboard/docs/LLMs.txt)
+
+## Conclusion
+
+<img src="./public/images/certificate.png" alt="Certificate picture">
+
+---
 
 ## References
 
