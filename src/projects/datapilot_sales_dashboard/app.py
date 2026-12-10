@@ -2,11 +2,9 @@
 from src.projects.datapilot_sales_dashboard.src.utils.read_file import read_csv_file
 from src.projects.datapilot_sales_dashboard.src.utils.etl import etl
 from src.projects.datapilot_sales_dashboard.src.utils.metrics import *
-from projects.datapilot_sales_dashboard.src.print_report import print_report
+from src.projects.datapilot_sales_dashboard.src.print_report import print_report
 
 # Libs
-import pandas as pd
-import streamlit as st
 import os
 
 def app_datapilot():

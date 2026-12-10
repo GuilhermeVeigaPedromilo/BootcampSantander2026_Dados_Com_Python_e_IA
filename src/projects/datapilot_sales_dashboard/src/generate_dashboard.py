@@ -1,10 +1,21 @@
-from utils.read_file import read_csv_file
-from utils.metrics import *
+from pathlib import Path
+import json
 
 import streamlit as st
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+import requests
+from dotenv import load_dotenv
+
+from utils.read_file import read_csv_file
+from utils.metrics import *
+from api.open_router_nemotron import ask_openrouter
+
+
+# The .env file is located one directory above this file.
+ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
+load_dotenv(dotenv_path=ENV_PATH)
 
 
 @st.cache_data(show_spinner=False)
@@ -22,8 +33,141 @@ def load_metrics(df):
     }
 
 
-def generate_dashboard(df):
+def build_ai_context(metrics, selected_months, selected_status):
+    """Build a compact, text-serializable context from the active dashboard."""
+    monthly_revenue = metrics["revenue_month"]
 
+    if isinstance(monthly_revenue, pd.DataFrame):
+        monthly_revenue = monthly_revenue.to_dict(orient="records")
+
+    return {
+        "dashboard": "Data Pilot Sales Dashboard",
+        "active_filters": {
+            "months": [str(month) for month in selected_months],
+            "status": [str(status) for status in selected_status]
+        },
+        "kpis": {
+            "total_orders": metrics["total_orders"],
+            "concluded_orders": metrics["concluded"],
+            "cancelled_orders": metrics["cancelled"],
+            "cancellation_rate_percent": metrics["cancellation_rate"],
+            "revenue_brl": metrics["revenue"],
+            "average_ticket_brl": metrics["avg_ticket"],
+            "unique_clients": metrics["clients"],
+            "products_sold": metrics["products_sold"]
+        },
+        "monthly_revenue": monthly_revenue
+    }
+
+
+def render_ai_assistant(metrics, selected_months, selected_status):
+    """Render a text-only conversational assistant for the current dashboard view."""
+    st.divider()
+    st.subheader("AI Data Assistant")
+    st.caption(
+        "Ask questions about the sales data currently displayed in the dashboard."
+    )
+
+    filter_signature = (
+        tuple(str(month) for month in selected_months),
+        tuple(str(status) for status in selected_status)
+    )
+
+    if "ai_filter_signature" not in st.session_state:
+        st.session_state.ai_filter_signature = filter_signature
+        st.session_state.ai_messages = []
+    elif st.session_state.ai_filter_signature != filter_signature:
+        st.session_state.ai_filter_signature = filter_signature
+        st.session_state.ai_messages = []
+
+    # Display the conversation history.
+    for message in st.session_state.ai_messages:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
+
+    prompt = st.chat_input(
+        "Ask a question about your sales data...",
+        key="ai_chat_input"
+    )
+
+    if not prompt:
+        return
+
+    st.session_state.ai_messages.append({
+        "role": "user",
+        "content": prompt
+    })
+
+    with st.chat_message("user"):
+        st.markdown(prompt)
+
+    context = build_ai_context(
+        metrics,
+        selected_months,
+        selected_status
+    )
+
+    system_prompt = f"""
+You are the AI Data Assistant of the Data Pilot Sales Dashboard.
+
+Answer questions using only the dashboard context supplied below.
+
+Rules:
+- Use only the information contained in the supplied context.
+- Do not invent metrics, values, causes, trends, or business facts.
+- If the requested information is not available, say so clearly.
+- Respect the active filters when interpreting the data.
+- Explain calculations when a calculation is needed and the required values exist.
+- Answer in the same language as the user's question.
+- Format monetary values in Brazilian reais (R$).
+- Be clear, concise, and analytical.
+
+Current dashboard context:
+{json.dumps(context, ensure_ascii=False, default=str, indent=2)}
+"""
+
+    # Keep the most recent conversation turns to limit request size.
+    conversation_history = st.session_state.ai_messages[-20:]
+
+    messages = [
+        {"role": "system", "content": system_prompt},
+        *conversation_history
+    ]
+
+    with st.chat_message("assistant"):
+        with st.spinner("Analyzing dashboard data..."):
+            try:
+                answer = ask_openrouter(messages)
+                st.markdown(answer)
+
+                st.session_state.ai_messages.append({
+                    "role": "assistant",
+                    "content": answer
+                })
+
+            except requests.exceptions.Timeout:
+                st.error("The request to OpenRouter timed out. Please try again.")
+
+            except requests.exceptions.HTTPError as error:
+                response_text = ""
+                if error.response is not None:
+                    response_text = error.response.text[:1000]
+                st.error(
+                    "OpenRouter returned an HTTP error. "
+                    f"Details: {response_text or str(error)}"
+                )
+
+            except requests.exceptions.RequestException as error:
+                st.error(f"Could not communicate with OpenRouter: {error}")
+
+            except (ValueError, KeyError, TypeError) as error:
+                st.error(f"AI Assistant configuration/response error: {error}")
+
+            except Exception as error:
+                st.error(f"Unexpected AI Assistant error: {error}")
+
+
+def generate_dashboard(df):
     st.set_page_config(
         page_title="Data Pilot Dashboard",
         page_icon="📊",
@@ -142,9 +286,7 @@ def generate_dashboard(df):
     chart_col1, chart_col2 = st.columns(2)
 
     # Revenue trend
-
     with chart_col1:
-
         st.subheader("Revenue Trend")
 
         revenue_month = metrics["revenue_month"]
@@ -167,13 +309,11 @@ def generate_dashboard(df):
 
         st.plotly_chart(
             fig_revenue,
-            width='stretch'
+            width="stretch"
         )
 
     # Order status
-
     with chart_col2:
-
         st.subheader("Order Status Distribution")
 
         status_df = pd.DataFrame(
@@ -206,7 +346,7 @@ def generate_dashboard(df):
 
         st.plotly_chart(
             fig_status,
-            width='stretch'
+            width="stretch"
         )
 
     # ==========================================================
@@ -216,7 +356,6 @@ def generate_dashboard(df):
     chart_col1, chart_col2 = st.columns(2)
 
     with chart_col1:
-
         st.subheader("Business Summary")
 
         summary_df = pd.DataFrame(
@@ -251,11 +390,10 @@ def generate_dashboard(df):
 
         st.plotly_chart(
             fig_summary,
-            width='stretch'
+            width="stretch"
         )
 
     with chart_col2:
-
         st.subheader("Orders Funnel")
 
         funnel_df = pd.DataFrame(
@@ -293,7 +431,7 @@ def generate_dashboard(df):
 
         st.plotly_chart(
             fig_funnel,
-            width='stretch'
+            width="stretch"
         )
 
     st.divider()
@@ -304,19 +442,32 @@ def generate_dashboard(df):
 
     st.subheader("Detailed Orders")
     st.dataframe(
-         df_filtered.sort_values(
-             by=["month", "order_id"]
-         ),
-         width='stretch',
-         hide_index=True
-     )
+        df_filtered.sort_values(
+            by=["month", "order_id"]
+        ),
+        width="stretch",
+        hide_index=True
+    )
+
     st.caption(
-         f"{len(df_filtered):,} records displayed."
-     )
+        f"{len(df_filtered):,} records displayed."
+    )
+
+    # ==========================================================
+    # AI DATA ASSISTANT
+    # ==========================================================
+
+    render_ai_assistant(
+        metrics,
+        selected_months,
+        selected_status
+    )
+
 
 df = read_csv_file(
     "sales_processed.csv",
     ";",
     ","
 )
+
 generate_dashboard(df)

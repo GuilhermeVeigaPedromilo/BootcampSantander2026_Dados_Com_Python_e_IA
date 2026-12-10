@@ -39,6 +39,9 @@ This content has used libs as:
 - **Matplotlib:** graphic creation.
 - **SQLite3:** local database in special text file.
 - **Seaborn:** chart creation.
+- **Streamlit:** generate interactive dashboards.
+- **Plotly:** generate special charts.
+- **Dotenv:** used to manage environment variables.
 
 ## Examples
 
@@ -125,6 +128,16 @@ This content has used libs as:
 
 ### Data Pilot: sales dashboard with LLM embbeded
 
+<img src="./src/projects/datapilot_sales_dashboard/docs/dashboard1.png" alt="KPIs of the dashboard">
+
+---
+
+<img src="./src/projects/datapilot_sales_dashboard/docs/dashboard2.png" alt="Charts of the dashboard">
+
+---
+
+<img src="./src/projects/datapilot_sales_dashboard/docs/dashboard3.png" alt="LLM chat inside of the dashboard">
+
 - #### Description:
     In this project, we've worked on dashboard with Streamlit and LLM embbeded based on source data of the sales CSV file. For this, it was necessary build a pipeline to extract, transform and loading (ETL) data.
 
@@ -132,8 +145,33 @@ This content has used libs as:
     Open the source code of this project [here!](./src/projects/datapilot_sales_dashboard/) Or if you rather access manually, it's at the follow directory: `./src/projects/datapilot_sales_dashbpard/`.
 
 - #### Running this application:
-    You may run this application:
-    1. Executing the command `python main.py` and then access `Projects` > `2- Data Pilot: sales dahsboard with LLM embbeded`.
+    1. Create an account at the [Open Router](https://openrouter.ai) and access this model to generate an API KEY of the model: [nvidia/nemotron-3.5-super-vl:free](https://openrouter.ai/nvidia/nemotron-3.5-super-vl:free?view=api#providers).
+
+    2. Create a `.env` file in this [directory](./src/projects/datapilot_sales_dashboard/) with the follow content:
+    
+    ```env
+    OPENROUTER_API_KEY= $variable_value
+    ```
+
+    3. You must run this command to add "stream": true to your request body to receive responses as server-sent events:
+    
+    ```Shell
+        curl -N https://openrouter.ai/api/v1/chat/completions \
+        -H "Content-Type: application/json" \
+        -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+        -d '{
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "stream": true,
+            "messages": [
+                {"role": "user", "content": "Hello"}
+            ]
+        }'
+    ```
+
+    4. You may run this application:
+        - Executing the command `python main.py` and then access `Projects` > `2- Data Pilot: sales dahsboard with LLM embbeded`.
+
+    5. If you need more data about this LLM, access this text file to know about: [LLMs.txt](./src/projects/datapilot_sales_dashboard/docs/LLMs.txt)
 
 ## References
 
